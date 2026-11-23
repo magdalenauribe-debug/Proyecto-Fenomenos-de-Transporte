@@ -57,7 +57,7 @@ Clonar significa descargar el proyecto de GitHub a tu PC. Solo se hace una vez.
 2. Escribe `Git: Clone` y selecciónalo
 3. Pega esta URL del repositorio:
    ```
-   https://github.com/[usuario]/[nombre-del-repositorio].git
+   https://github.com/magdalenauribe-debug/Proyecto-Fenomenos-de-Transporte.git
    ```
 4. Elige la carpeta de tu computador donde quieres guardar el proyecto (por ejemplo, Documentos)
 5. Haz clic en **Open** cuando VS Code te pregunte si quieres abrir el repositorio clonado
@@ -159,4 +159,3 @@ No hagas nada y avísale a [nombre] para resolverlo juntos.
 
 ---
 
-Cualquier duda, escribir al grupo.
