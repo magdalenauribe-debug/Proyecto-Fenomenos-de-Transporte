@@ -7,12 +7,15 @@ import matplotlib.pyplot as plt
 n_z=201
 dt=0.01
 
+#Vectos posiciones
+z=np.linspace(0,p.L,n_z+1)
+
 #Vector concentración de CO2 base
-cz=np.linspace(0,p.L,n_z+1) #--------------> cA en el latex
+cz=np.zeros(n_z+1) #--------------> cA en el latex
 dz=p.L/(n_z-1)
 
 #Vector capacidad de adsorción de CO2 del pelet
-qz=np.linspace(0,p.L,n_z+1) #-------------> qA en el latex
+qz=np.zeros(n_z+1) #-------------> qA en el latex
 dt=p.L/(n_z-1)
 
 #Vector de terminos independientes cz
@@ -29,19 +32,17 @@ A_cz=np.zeros([n_z + 1, n_z + 1])
 #Generamos el algoritmo de iteraciones para rellerar 
 #Usamos el metodo de i-1, i, i+1 pq asi vemso el cambio de un cm a otro en la columna
 for i in range(1,n_z):
-    A_cz[i,i-1]=1
-    A_cz[i,i]=1
-    A_cz[i,i+1]=1
+    A_cz[i,i-1]=10
+    A_cz[i,i]=-20
+    A_cz[i,i+1]=10
 
 #Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
 B_cz[1]=1
 
 #Condiciones iniciales y de borde
-A_cz[:,0]=0
-A_cz[0,:]=0.15
-A_cz[0]=0
+cz[0]=p.C_in
 
-#------------------------------------------------------------------------------
+#------------------------------------------------------------------------------ (???)
 #Matriz de coeficientes para la capacidad de adsorción de CO2
 A_qz=np.zeros([n_z + 1, n_z + 1])
 
@@ -56,28 +57,18 @@ B_qz[1]=1
 
 #Condiciones iniciales y de borde
 A_qz[:,0]=0
-A_qz[0,:]=0.15
-A_qz[0]=0
-    
-print(A_qz)
-print(B_qz)
-print(qz)
-
-print(A_cz)
-print(B_cz)
-print(cz)
 
 #------------------------------------------------------------------------------
 #Perfil ene l tiempo
 #Tiempo incial
-t_0=0
-t=t_0 
+t=0
+
 
 #Tiempo final
-t_f=10
+t_f=60
 
 #Grabamos valores en el tiempo
-write_interval=1
+write_interval=10
 
 #Lista con lso tiempos de grabación
 t_vec=[]
@@ -90,8 +81,12 @@ C_num=[]
 
 #Evolucionamos el perfil en el tiempo
 while t<t_f:
-    C_new = C_old + (np.dot(A_cz, C_old) + B_cz)*dt
+    C_new=C_old+(np.dot(A_cz,C_old)+B_cz)*dt
     C_new[-1]=(4*C_new[-2]-C_new[-3])/3
+
+    C_new[0]=0.15
+    C_new[-1]=C_new[-2]
+    C_old=C_new.copy()
 
     #Actualización del tiempo
     t+=dt
@@ -100,3 +95,23 @@ while t<t_f:
     if(t%write_interval)<0.9*dt:
         C_num.append(C_new)
         t_vec.append(t)
+
+#------------------------------------------------------------------------------
+#Gráficos para video e informe
+print("g")
+
+#Concentración de z en el tiempo
+fig,ax=plt.subplots(1,1,figsize=[5,4])
+
+n_c=len(C_num)
+
+for k in range(len(C_num)):
+    plt.plot(z,C_num[k])
+
+plt.xlabel('z [m]')
+plt.ylabel('C [mol/m³]')
+plt.title('Concentración en el tiempo')
+plt.legend()
+plt.show()
+
+
