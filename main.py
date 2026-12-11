@@ -8,52 +8,95 @@ n_z=201
 dt=0.01
 
 #Vector concentración de CO2 base
-cz=np.linspace(0,p.L,n_z+1)
+cz=np.linspace(0,p.L,n_z+1) #--------------> cA en el latex
 dz=p.L/(n_z-1)
 
-#Vector CO2 adsorvido por el pelet!!
-ct=np.linspace(0,p.L,n_z+1)
+#Vector capacidad de adsorción de CO2 del pelet
+qz=np.linspace(0,p.L,n_z+1) #-------------> qA en el latex
 dt=p.L/(n_z-1)
 
-#Vector de terminos independientes
-B=np.zeros(n_z+1)
+#Vector de terminos independientes cz
+B_cz=np.zeros(n_z+1)
 
-#Tiempo incial
-t_0=0
-
-#Tiempo final
-t_f=1000 #por definir!!
+#Vector de terminos independientes qz
+B_qz=np.zeros(n_z+1)
 
 #------------------------------------------------------------------------------
-#Matriz de coeficientes
-A=np.zeros([n_z + 1, n_z + 1])
+#Matriz de coeficientes para la concentración de CO2
+A_cz=np.zeros([n_z + 1, n_z + 1])
 
-#Generamos el algoritmo de iteraciones para llenerar 
+
+#Generamos el algoritmo de iteraciones para rellerar 
 #Usamos el metodo de i-1, i, i+1 pq asi vemso el cambio de un cm a otro en la columna
 for i in range(1,n_z):
-    A[i,i-1]=1
-    A[i,i]=1
-    A[i,i+1]=1  
+    A_cz[i,i-1]=1
+    A_cz[i,i]=1
+    A_cz[i,i+1]=1
 
-#Relleno de vector de independientes (parte de de la ecuacion que no depende de la variable a calcular)
-B[1]=1
+#Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
+B_cz[1]=1
+
+#Condiciones iniciales y de borde
+A_cz[:,0]=0
+A_cz[0,:]=0.15
+A_cz[0]=0
 
 #------------------------------------------------------------------------------
-#Condiciones iniciales y de borde (terminar!)
-#masa
-A[:,0]=0
-A[0,:]=0.15
-A[0]=0
+#Matriz de coeficientes para la capacidad de adsorción de CO2
+A_qz=np.zeros([n_z + 1, n_z + 1])
 
-print(A)
-print(B)
+#Generamos el algoritmo de iteraciones para rellerar 
+for i in range(1,n_z):
+    A_qz[i,i-1]=1
+    A_qz[i,i]=1
+    A_qz[i,i+1]=1
+
+#Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
+B_qz[1]=1
+
+#Condiciones iniciales y de borde
+A_qz[:,0]=0
+A_qz[0,:]=0.15
+A_qz[0]=0
+    
+print(A_qz)
+print(B_qz)
+print(qz)
+
+print(A_cz)
+print(B_cz)
 print(cz)
 
 #------------------------------------------------------------------------------
-#Graficamos la concentración de CO2 a lo largo de la columna
-plt.plot(cz)
-plt.xlabel('z (cm)')
-plt.ylabel('Concentración de CO2')
-plt.title('Distribución de la concentración de CO2 en la columna')
-plt.show()
+#Perfil ene l tiempo
+#Tiempo incial
+t_0=0
+t=t_0 
 
+#Tiempo final
+t_f=10
+
+#Grabamos valores en el tiempo
+write_interval=1
+
+#Lista con lso tiempos de grabación
+t_vec=[]
+
+#Copia de la concentración 
+C_old=np.copy(cz)
+
+#Perfiles para cada tiempo de grabación
+C_num=[]
+
+#Evolucionamos el perfil en el tiempo
+while t<t_f:
+    C_new = C_old + (np.dot(A_cz, C_old) + B_cz)*dt
+    C_new[-1]=(4*C_new[-2]-C_new[-3])/3
+
+    #Actualización del tiempo
+    t+=dt
+
+    #Perfil de concetración Y tiempo
+    if(t%write_interval)<0.9*dt:
+        C_num.append(C_new)
+        t_vec.append(t)
