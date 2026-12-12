@@ -14,9 +14,12 @@ def dq_dc(c,T):
 def dq_dT(c,T):
     return p.q_s*b(T)*p.R*c/(1+b(T)*p.R*T*c)**2*(1-p.k4/T)      
 
+
+
+
 #Discritización y generación de la matriz
 #Para una columna de 2 metros usamos 200 nodos para que cada uno tenga una medida de 1 cm
-n_z=21
+n_z=201
 dt=0.01
 
 #Vectos posiciones
@@ -40,12 +43,29 @@ B_Tz=np.zeros(n_z+1)
 A_cz=np.zeros([n_z + 1, n_z + 1])
 
 C_old=np.zeros(n_z+1)
+T_old=np.ones(n_z+1)*p.T_w
+
+#Generamos el algoritmo de iteraciones para rellerar 
+#Usamos el metodo de i-1, i, i+1 pq asi vemso el cambio de un cm a otro en la columna
+for i in range(1,n_z):
+    A_cz[i,i-1]=p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
+    A_cz[i,i]=-p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
+    A_cz[i,i+1]=0
+
+#Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
+B_cz[1]=p.rho_b*dq_dT(C_old[i],T_old[i])*(T_new[i]-T_old[i])/(dt*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
+
+#Condiciones iniciales y de borde
+cz[0]=p.C_in
 
 #Matriz de coeficientes para la temperatura de la columna
-a=p.u*p.c_g*p.c_g                         #[W/m^2*K]
+a=p.u*p.c_T*p.c_g                         #[W/m^2*K]
 A_Tz=np.zeros([n_z + 1, n_z + 1])
 
-T_old=np.ones(n_z+1)*p.T_w
+for i in range(1,n_z):
+    A_Tz[i,i-1]= p.K_z/dz**2 + a/dz
+    A_Tz[i,i]= -2*p.K_z/dz**2 - a/dz
+    A_Tz[i,i+1]= p.K_z/dz**2
 
 #------------------------------------------------------------------------------
 #Perfil ene l tiempo
@@ -54,10 +74,10 @@ t=0
 
 
 #Tiempo final
-t_f=20
+t_f=60
 
 #Grabamos valores en el tiempo
-write_interval=1
+write_interval=10
 
 #Lista con lso tiempos de grabación
 t_vec=[]
@@ -70,28 +90,6 @@ C_num=[]
 
 #Evolucionamos el perfil en el tiempo
 while t<t_f:
-
-    #Generamos el algoritmo de iteraciones para rellerar 
-    #Usamos el metodo de i-1, i, i+1 pq asi vemso el cambio de un cm a otro en la columna
-    T_new=T_old+(np.dot(A_Tz,T_old)+B_Tz)*dt
-    T_new[-1]=(4*T_new[-2]-T_new[-3])/3 
-    T_old=T_new.copy()
-
-    for i in range(1,n_z):
-        A_cz[i,i-1]=p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
-        A_cz[i,i]=-p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
-        A_cz[i,i+1]=0
-
-        A_Tz[i,i-1]= p.K_z/dz**2 + a/dz
-        A_Tz[i,i]= -2*p.K_z/dz**2 - a/dz
-        A_Tz[i,i+1]= p.K_z/dz**2
-
-        #Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
-        B_cz[1]=p.rho_b*dq_dT(C_old[i],T_old[i])*(T_new[i]-T_old[i])/(dt*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
-
-        #Condiciones iniciales y de borde
-    cz[0]=p.C_in
-
     C_new=C_old+(np.dot(A_cz,C_old)+B_cz)*dt
     C_new[-1]=(4*C_new[-2]-C_new[-3])/3
 
@@ -117,10 +115,12 @@ fig,ax=plt.subplots(1,1,figsize=[5,4])
 n_c=len(C_num)
 
 for k in range(len(C_num)):
-    plt.plot(z,C_num[k],label='t=%.1f s' % t_vec[k])
+    plt.plot(z,C_num[k])
 
 plt.xlabel('z [m]')
 plt.ylabel('C [mol/m³]')
 plt.title('Concentración en el tiempo')
 plt.legend()
 plt.show()
+
+
