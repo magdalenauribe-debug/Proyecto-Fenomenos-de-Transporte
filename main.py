@@ -71,6 +71,16 @@ B_qz[1]=1
 #Condiciones iniciales y de borde
 A_qz[:,0]=0
 
+#Matriz de coeficientes para la temperatura de la columna
+a=p.u*p.c_T*p.c_g                         #[W/m^2*K]
+A_Tz=np.zeros([n_z + 1, n_z + 1])
+
+for i in range(1,n_z):
+    A_Tz[i,i-1]= p.K_z/dz**2 + a/dz
+    A_Tz[i,i]= -2*p.K_z/dz**2 - a/dz
+    A_Tz[i,i+1]= p.K_z/dz**2
+
+
 #------------------------------------------------------------------------------
 #Perfil ene l tiempo
 #Tiempo incial
