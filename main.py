@@ -2,6 +2,19 @@ import numpy as np
 import parametros as p
 import matplotlib.pyplot as plt
 
+#------------------------------------------------------------------------------
+#Definicion de ecuaciones 
+
+def b(T):
+    return p.k3*np.exp(p.k4/T) 
+
+def dq_dc(c,T):
+    return p.q_s*b(T)*p.R*T/(1+b(T)*p.R*T*c)**2  
+
+def dq_dT(c,T):
+    return p.q_s*b(T)*p.R*c/(1+b(T)*p.R*T*c)**2*(1-p.k4/T)      
+
+
 #Discritización y generación de la matriz
 #Para una columna de 2 metros usamos 200 nodos para que cada uno tenga una medida de 1 cm
 n_z=201
