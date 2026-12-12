@@ -16,7 +16,7 @@ def dq_dT(c,T):
 
 #Discritización y generación de la matriz
 #Para una columna de 2 metros usamos 200 nodos para que cada uno tenga una medida de 1 cm
-n_z=201
+n_z=21
 dt=0.01
 
 #Vectos posiciones
@@ -54,10 +54,10 @@ t=0
 
 
 #Tiempo final
-t_f=60
+t_f=20
 
 #Grabamos valores en el tiempo
-write_interval=10
+write_interval=1
 
 #Lista con lso tiempos de grabación
 t_vec=[]
@@ -73,6 +73,10 @@ while t<t_f:
 
     #Generamos el algoritmo de iteraciones para rellerar 
     #Usamos el metodo de i-1, i, i+1 pq asi vemso el cambio de un cm a otro en la columna
+    T_new=T_old+(np.dot(A_Tz,T_old)+B_Tz)*dt
+    T_new[-1]=(4*T_new[-2]-T_new[-3])/3 
+    T_old=T_new.copy()
+
     for i in range(1,n_z):
         A_cz[i,i-1]=p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
         A_cz[i,i]=-p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
@@ -82,15 +86,11 @@ while t<t_f:
         A_Tz[i,i]= -2*p.K_z/dz**2 - a/dz
         A_Tz[i,i+1]= p.K_z/dz**2
 
-        T_new=T_old+(np.dot(A_Tz,T_old)+B_Tz)*dt
-        T_new[-1]=(4*T_new[-2]-T_new[-3])/3 
-        T_old=T_new.copy()
-
         #Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
         B_cz[1]=p.rho_b*dq_dT(C_old[i],T_old[i])*(T_new[i]-T_old[i])/(dt*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
 
         #Condiciones iniciales y de borde
-        cz[0]=p.C_in
+    cz[0]=p.C_in
 
     C_new=C_old+(np.dot(A_cz,C_old)+B_cz)*dt
     C_new[-1]=(4*C_new[-2]-C_new[-3])/3
@@ -117,7 +117,7 @@ fig,ax=plt.subplots(1,1,figsize=[5,4])
 n_c=len(C_num)
 
 for k in range(len(C_num)):
-    plt.plot(z,C_num[k])
+    plt.plot(z,C_num[k],label='t=%.1f s' % t_vec[k])
 
 plt.xlabel('z [m]')
 plt.ylabel('C [mol/m³]')
