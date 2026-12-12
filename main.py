@@ -15,6 +15,8 @@ def dq_dT(c,T):
     return p.q_s*b(T)*p.R*c/(1+b(T)*p.R*T*c)**2*(1-p.k4/T)      
 
 
+
+
 #Discritización y generación de la matriz
 #Para una columna de 2 metros usamos 200 nodos para que cada uno tenga una medida de 1 cm
 n_z=201
@@ -41,16 +43,15 @@ B_qz=np.zeros(n_z+1)
 #Matriz de coeficientes para la concentración de CO2
 A_cz=np.zeros([n_z + 1, n_z + 1])
 
-
 #Generamos el algoritmo de iteraciones para rellerar 
 #Usamos el metodo de i-1, i, i+1 pq asi vemso el cambio de un cm a otro en la columna
 for i in range(1,n_z):
-    A_cz[i,i-1]=10
-    A_cz[i,i]=-20
-    A_cz[i,i+1]=10
+    A_cz[i,i-1]=p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
+    A_cz[i,i]=-p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
+    A_cz[i,i+1]=0
 
 #Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
-B_cz[1]=1
+B_cz[1]=p.rho_b*dq_dT(C_old[i],T_old[i])*(T_new[i]-T_old[i])/(dt*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
 
 #Condiciones iniciales y de borde
 cz[0]=p.C_in
