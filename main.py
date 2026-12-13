@@ -17,14 +17,14 @@ def dq_dT(c,T):
 #Discritización y generación de la matriz
 #Para una columna de 2 metros usamos 200 nodos para que cada uno tenga una medida de 1 cm
 n_z=21
-dt=0.01
+dt=0.1
 
 #Vectos posiciones
 z=np.linspace(0,p.L,n_z+1)
 
 #Vector concentración de CO2 base
 cz=np.zeros(n_z+1) #--------------> cA en el latex
-dz=p.L/(n_z-1)
+dz=p.L/(n_z)
 
 #Vector de terminos independientes cz
 B_cz=np.zeros(n_z+1)
@@ -57,7 +57,7 @@ t=0
 t_f=20
 
 #Grabamos valores en el tiempo
-write_interval=1
+write_interval=2
 
 #Lista con lso tiempos de grabación
 t_vec=[]
@@ -87,14 +87,12 @@ while t<t_f:
         A_Tz[i,i+1]= p.K_z/dz**2
 
         #Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
-        B_cz[1]=p.rho_b*dq_dT(C_old[i],T_old[i])*(T_new[i]-T_old[i])/(dt*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
+        B_cz[i]=p.rho_b*dq_dT(C_old[i],T_old[i])*(T_new[i]-T_old[i])/(dt*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
 
         #Condiciones iniciales y de borde
     cz[0]=p.C_in
 
     C_new=C_old+(np.dot(A_cz,C_old)+B_cz)*dt
-    C_new[-1]=(4*C_new[-2]-C_new[-3])/3
-
     C_new[0]=0.15
     C_new[-1]=C_new[-2]
     C_old=C_new.copy()
@@ -103,7 +101,7 @@ while t<t_f:
     t+=dt
 
     #Perfil de concetración Y tiempo
-    if(t%write_interval)<0.9*dt:
+    if(t%write_interval)<dt:
         C_num.append(C_new)
         t_vec.append(t)
 
@@ -124,3 +122,6 @@ plt.ylabel('C [mol/m³]')
 plt.title('Concentración en el tiempo')
 plt.legend()
 plt.show()
+
+
+
