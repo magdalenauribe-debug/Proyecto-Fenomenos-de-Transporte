@@ -3,10 +3,7 @@ import parametros as p
 import matplotlib.pyplot as plt
 
 #------------------------------------------------------------------------------
-#Variación de concetración inicial
-
 #Definicion de ecuaciones 
-
 
 def b(T):
     return p.k3*np.exp(p.k4/T) 
@@ -18,7 +15,6 @@ def dq_dT(c,T):
     return p.q_s*b(T)*p.R*c/(1+b(T)*p.R*T*c)**2*(1-p.k4/T)      
 
 #Discritización y generación de la matriz
-#Para una columna de 2 metros usamos 200 nodos para que cada uno tenga una medida de 1 cm
 n_z=21
 dt=0.1
 
@@ -45,7 +41,7 @@ A_cz=np.zeros([n_z + 1, n_z + 1])
 C_old=np.zeros(n_z+1)
 
 #Matriz de coeficientes para la temperatura de la columna
-a=p.u*p.c_g*p.c_g                         #[W/m^2*K]
+a=(p.u/2)*p.c_g*p.c_g                   #[W/m^2*K]
 A_Tz=np.zeros([n_z + 1, n_z + 1])
 
 T_old=np.ones(n_z+1)*p.T_w
@@ -57,10 +53,10 @@ t=0
 
 
 #Tiempo final
-t_f=20
+t_f=36*60
 
 #Grabamos valores en el tiempo
-write_interval=2
+write_interval=3*60
 
 #Lista con lso tiempos de grabación
 t_vec=[]
@@ -81,22 +77,23 @@ while t<t_f:
     T_old=T_new.copy()
 
     for i in range(1,n_z):
-        A_cz[i,i-1]=p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
-        A_cz[i,i]=-p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
+        A_cz[i,i-1]=(p.u/2)/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
+        A_cz[i,i]=-(p.u/2)/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
         A_cz[i,i+1]=0
 
-        A_Tz[i,i-1]= p.K_z/dz**2 + a/dz
-        A_Tz[i,i]= -2*p.K_z/dz**2 - a/dz
-        A_Tz[i,i+1]= p.K_z/dz**2
+        Ct=p.ep_t*(p.P/(p.R*p.T_w))*p.c_g+p.rho_b*(p.c_ps+p.c_pa*p.q_s*b(T_old[i])*p.R*T_old[i]*C_old[i]/(1+b(T_old[i])*p.R*T_old[i]*C_old[i]))
+        A_Tz[i,i-1]= (p.K_z/dz**2 + a/dz)/Ct
+        A_Tz[i,i]= (-2*p.K_z/dz**2 - a/dz)/Ct
+        A_Tz[i,i+1]= (p.K_z/dz**2)/Ct
 
         #Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
         B_cz[i]=p.rho_b*dq_dT(C_old[i],T_old[i])*(T_new[i]-T_old[i])/(dt*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
 
         #Condiciones iniciales y de borde
-    cz[0]=p.C_in*2
+    cz[0]=p.C_in
 
     C_new=C_old+(np.dot(A_cz,C_old)+B_cz)*dt
-    C_new[0]=p.C_in*2
+    C_new[0]=0.15
     C_new[-1]=C_new[-2]
     C_old=C_new.copy()
 
@@ -118,10 +115,11 @@ fig,ax=plt.subplots(1,1,figsize=[5,4])
 n_c=len(C_num)
 
 for k in range(len(C_num)):
-    plt.plot(z,C_num[k],label='t=%.1f s' % t_vec[k])
+    plt.plot(z,C_num[k],label='t=%.1f min' % (t_vec[k]/60))
 
 plt.xlabel('z [m]')
 plt.ylabel('C [mol/m³]')
 plt.title('Concentración en el tiempo')
 plt.legend()
 plt.show()
+

@@ -15,7 +15,6 @@ def dq_dT(c,T):
     return p.q_s*b(T)*p.R*c/(1+b(T)*p.R*T*c)**2*(1-p.k4/T)      
 
 #Discritización y generación de la matriz
-#Para una columna de 2 metros usamos 200 nodos para que cada uno tenga una medida de 1 cm
 n_z=21
 dt=0.1
 
@@ -54,10 +53,10 @@ t=0
 
 
 #Tiempo final
-t_f=20
+t_f=20*60
 
 #Grabamos valores en el tiempo
-write_interval=2
+write_interval=2*60
 
 #Lista con lso tiempos de grabación
 t_vec=[]
@@ -82,9 +81,10 @@ while t<t_f:
         A_cz[i,i]=-p.u/(dz*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
         A_cz[i,i+1]=0
 
-        A_Tz[i,i-1]= p.K_z/dz**2 + a/dz
-        A_Tz[i,i]= -2*p.K_z/dz**2 - a/dz
-        A_Tz[i,i+1]= p.K_z/dz**2
+        Ct=p.ep_t*(p.P/(p.R*p.T_w))*p.c_g+p.rho_b*(p.c_ps+p.c_pa*p.q_s*b(T_old[i])*p.R*T_old[i]*C_old[i]/(1+b(T_old[i])*p.R*T_old[i]*C_old[i]))
+        A_Tz[i,i-1]= (p.K_z/dz**2 + a/dz)/Ct
+        A_Tz[i,i]= (-2*p.K_z/dz**2 - a/dz)/Ct
+        A_Tz[i,i+1]= (p.K_z/dz**2)/Ct
 
         #Relleno de vector de independientes (parte de de la ecuacion que no es la variable a calcular)
         B_cz[i]=p.rho_b*dq_dT(C_old[i],T_old[i])*(T_new[i]-T_old[i])/(dt*(p.ep_t+p.rho_b*dq_dc(C_old[i],T_old[i])))
@@ -115,13 +115,11 @@ fig,ax=plt.subplots(1,1,figsize=[5,4])
 n_c=len(C_num)
 
 for k in range(len(C_num)):
-    plt.plot(z,C_num[k],label='t=%.1f s' % t_vec[k])
+    plt.plot(z,C_num[k],label='t=%.1f min' % (t_vec[k]/60))
 
 plt.xlabel('z [m]')
 plt.ylabel('C [mol/m³]')
 plt.title('Concentración en el tiempo')
 plt.legend()
 plt.show()
-
-
 
