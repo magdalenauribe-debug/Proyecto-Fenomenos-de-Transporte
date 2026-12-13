@@ -12,6 +12,49 @@ estructurar el código. Todo el contenido fue
 revisado, ejecutado y validado por los integrantes del grupo.
 
 ## 2. Explicación del sistema físico modelado
+
+Para el proceso de adsorción se toma en consideración un sistema de lecho fijo de forma cilíndrica,
+atravesado por un gas de forma ascendente. A medida que va avanzando, el CO2 es adsorbido
+por el material adsorbente (zeolita 13X). Para el modelo se toma como supuesto que la dirección
+de avance del proceso es unidireccional, de modo que solo hay variaciones en el eje z. 
+El sistema modelado es 1-D no estacionario.
+
+### Supuestos:
+1. Estado no estacionario.
+2. v = (0, 0, vz ).
+3. El aire esta compuesto de dióxido de carbono y nitrógeno.
+4. Proceso no isotérmico.
+5. Presión constante en el tiempo.
+6. Temperatura de pared constante.
+7. Temperatura de gases y sólido es la misma.
+8. Únicamente es adsorbido CO2 por el material adsorbente.
+9. Capacidades caloríficas constantes.
+10. Calor de adsorción constante.
+11. Gas ideal.
+12. Sistema simétrico.
+13. Efecto gravitacional despreciable.
+
+### Nomeclatura
+
+### Balance de masa
+El CO₂ avanza por convección a lo largo del lecho y pasa de la fase gas a la fase adsorbida. Como resultado, se forma un frente de concentración que recorre la columna.
+
+
+
+### Balance de energía 
+La adsorción es exotérmica ($\Delta H = -37{,}2$ kJ/mol). El calor liberado eleva la temperatura del lecho, y este calor viaja por convección con el gas y por conducción axial. Como la capacidad de adsorción disminuye al aumentar $T$, los balances de masa y energía quedan **acoplados**.
+
+### Balance de momentum
+El gas pierde presión al atravesar el lecho empacado. Esta caída se estima con la ecuación de Ergun.
+
+### Condiciones de Borde
+
+| | Concentración | Temperatura | Presión |
+|---|---|---|---|
+| Inicial ($t=0$) | $c_A(z,0) = 0$, $q_A(z,0)=0$ (lecho limpio) | $T(z,0) = T_F$ | — |
+| Entrada ($z=0$) | $c_A(0,t) = y_{CO_2}\, c_T$ | $K_z \left.\frac{\partial T}{\partial z}\right\rvert_{0} = u\, c_T C_g\,\big(T(0,t) - T_F\big)$ | $P(0) = P_{in}$ |
+| Salida ($z=L$) | No requiere condición (ecuación hiperbólica) | $\left.\frac{\partial T}{\partial z}\right\rvert_{L} = 0$ | — |
+
 ## 3. Descripción del método numérico
 ## 4. Análisis de independencia de grilla
 ## 5. Instrucciones para ejecutar el código
