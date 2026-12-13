@@ -41,7 +41,7 @@ A_cz=np.zeros([n_z + 1, n_z + 1])
 C_old=np.zeros(n_z+1)
 
 #Matriz de coeficientes para la temperatura de la columna
-a=p.u*p.c_g*p.c_g                         #[W/m^2*K]
+a=p.u*p.c_T*p.c_g                         #[W/m^2*K]
 A_Tz=np.zeros([n_z + 1, n_z + 1])
 
 T_old=np.ones(n_z+1)*p.T_w
