@@ -78,6 +78,8 @@ $$
 
 ### Aproximaciones de las derivadas 
 
+En la tabla, $\phi$ representa una variable genérica que puede ser la concentración de CO₂ ($c_A$) o la temperatura ($T$), ya que ambas se discretizan de la misma forma en el tiempo y en el término convectivo. El subíndice $i$ indica la posición del nodo en la columna ($z_i = i\,\Delta z$) y el superíndice $j$ indica el instante de tiempo ($t^j = j\,\Delta t$). Por ejemplo, $\phi_i^{j+1}$ corresponde a $c_i^{j+1}$ o $T_i^{j+1}$: el valor en el nodo $i$ en el paso de tiempo siguiente. La segunda derivada solo aparece en el balance de energía, por lo que se escribe directamente para $T$.
+
 | Término | Aproximación | Orden |
 |---|---|---|
 | $\partial \phi/\partial t$ | Euler explícito (hacia adelante): $\dfrac{\phi_i^{j+1}-\phi_i^j}{\Delta t}$ | $O(\Delta t)$ |
@@ -134,8 +136,8 @@ $C_i^j$ es la capacidad calorífica volumétrica del nodo. $\tilde C_i^j$ es la 
 - **Salida, concentración:** no requiere condición, porque el esquema upwind solo usa información aguas arriba.
 
 ## 4. Análisis de independencia de grilla
-## 5. Instrucciones para ejecutar el código
 
+## 5. Instrucciones para ejecutar el código
 
 ### Requisitos 
 | Software | Versión probada |
@@ -151,6 +153,23 @@ $C_i^j$ es la capacidad calorífica volumétrica del nodo. $\tilde C_i^j$ es la 
 | `numpy` | Vectores y matrices de la malla (`np.zeros`, `np.linspace`), producto matriz–vector (`np.dot`) y funciones de la isoterma (`np.exp`) |
 | `matplotlib` | Gráficos de los perfiles de concentración y de la independencia de grilla (`matplotlib.pyplot`) |
 
+### Repositorio
+Proyecto-Fenomenos-de-Transporte/
+├── parametros.py            # Parámetros físicos y de operación (no se ejecuta)
+├── main.py                  # Simulación principal
+├── analisis_de_grilla.py    # Análisis de independencia de grilla
+├── requirements.txt         # Librerías necesarias
+├── esquema_sistema.png      # Figura 1 del README
+├── independencia_grilla.png # Figura 2 (la genera analisis_de_grilla.py)
+└── README.md
+
+#### Orden de ejecución 
+Los scripts se ejecutan **desde la carpeta del repositorio**, porque importan `parametros.py`.
+
+1. **`main.py`, la simulación principal:**
+Resuelve los balances acoplados de masa y energía con $n_z = 200$ y $\Delta t = 0{,}05$ s, y grafica los perfiles de concentración $c_A(z)$ en distintos tiempos.
+2. **`analisis_de_grilla.py`, el análisis de independencia de grilla:**
+   Repite la simulación con $n_z$ = 25, 50, 100, 200 y 400. Imprime en la terminal la tabla con el tiempo de ruptura, la temperatura máxima y el cambio relativo entre mallas, y guarda la figura `independencia_grilla.png`.
 
 ## 6. Gráficos y tablas 
 ## 7. Bibliografía
