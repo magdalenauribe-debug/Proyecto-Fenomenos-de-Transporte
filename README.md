@@ -7,9 +7,7 @@ Frente a esta problemática, Chile ha establecido compromisos de mitigación med
 
 ### Declaración de uso de IA
 
-En este proyecto se usó Claude (Anthropic) como apoyo para revisar la discretización,
-estructurar el código. Todo el contenido fue
-revisado, ejecutado y validado por los integrantes del grupo.
+En este proyecto se usó Claude (Anthropic) como apoyo para revisar la discretización, generar el esquema gráfico del sistema incluyendo los fluxes y estructurar el código. Todo el contenido fue revisado, ejecutado y validado por los integrantes del grupo.
 
 ## 2. Explicación del sistema físico modelado
 
@@ -36,16 +34,27 @@ El sistema modelado es 1-D no estacionario.
 
 ### Nomeclatura
 
-### Balance de masa
+### Balance de masa de CO₂
 El CO₂ avanza por convección a lo largo del lecho y pasa de la fase gas a la fase adsorbida. Como resultado, se forma un frente de concentración que recorre la columna.
 
-
+$$
+\varepsilon_t \frac{\partial c_A}{\partial t} + \rho_b \frac{\partial q_A}{\partial t} + u\frac{\partial c_A}{\partial z} = 0
+$$
 
 ### Balance de energía 
 La adsorción es exotérmica ($\Delta H = -37{,}2$ kJ/mol). El calor liberado eleva la temperatura del lecho, y este calor viaja por convección con el gas y por conducción axial. Como la capacidad de adsorción disminuye al aumentar $T$, los balances de masa y energía quedan **acoplados**.
 
+$$
+\left[\varepsilon_t c_T C_g + \rho_b\left(c_{ps} + C_{pa}\, q_A\right)\right]\frac{\partial T}{\partial t}
+= K_z\frac{\partial^2 T}{\partial z^2} - u\, c_T C_g\frac{\partial T}{\partial z} + \rho_b(-\Delta H)\frac{\partial q_A}{\partial t}
+$$
+
 ### Balance de momentum
 El gas pierde presión al atravesar el lecho empacado. Esta caída se estima con la ecuación de Ergun.
+
+$$
+-\frac{dP}{dz} = \frac{150\,\mu\,(1-\varepsilon_b)^2}{\varepsilon_b^3\, d_p^2}\,u + \frac{1{,}75\,\rho\,(1-\varepsilon_b)}{\varepsilon_b^3\, d_p}\,u^2
+$$
 
 ### Condiciones de Borde
 
@@ -55,7 +64,74 @@ El gas pierde presión al atravesar el lecho empacado. Esta caída se estima con
 | Entrada ($z=0$) | $c_A(0,t) = y_{CO_2}\, c_T$ | $K_z \left.\frac{\partial T}{\partial z}\right\rvert_{0} = u\, c_T C_g\,\big(T(0,t) - T_F\big)$ | $P(0) = P_{in}$ |
 | Salida ($z=L$) | No requiere condición (ecuación hiperbólica) | $\left.\frac{\partial T}{\partial z}\right\rvert_{L} = 0$ | — |
 
+### Esquema gráfico del sistema 
+
+### Esquema del sistema
+
+![Esquema del sistema modelado](esquema_sistema.png)
+
+*Figura 1. Columna de lecho fijo con zeolita 13X y elemento diferencial $\Delta z$. Se muestran los flujos de masa (azul), energía (rojo) y cantidad de movimiento (verde), las condiciones de borde en $z=0$ y $z=L$ y la condición inicial.*
+
 ## 3. Descripción del método numérico
+
+### Aproximaciones de las derivadas 
+
+| Término | Aproximación | Orden |
+|---|---|---|
+| $\partial \phi/\partial t$ | Euler explícito (hacia adelante): $\dfrac{\phi_i^{j+1}-\phi_i^j}{\Delta t}$ | $O(\Delta t)$ |
+| $\partial \phi/\partial z$ (convección) | Upwind (hacia atrás, en el sentido del flujo): $\dfrac{\phi_i^j-\phi_{i-1}^j}{\Delta z}$ | $O(\Delta z)$ |
+| $\partial^2 T/\partial z^2$ (conducción) | Diferencia central: $\dfrac{T_{i+1}^j-2T_i^j+T_{i-1}^j}{\Delta z^2}$ | $O(\Delta z^2)$ |
+
+
+### Discretización del balance de masa
+
+Con la regla de la cadena, $\partial q_A/\partial t = \alpha\,\partial c_A/\partial t + \beta\,\partial T/\partial t$, el balance de masa en el nodo $i$ queda:
+
+$$
+\left(\varepsilon_t + \rho_b\alpha_i^j\right)\frac{c_i^{j+1}-c_i^j}{\Delta t}
++ \rho_b\beta_i^j\,\frac{T_i^{j+1}-T_i^j}{\Delta t}
++ u\,\frac{c_i^j - c_{i-1}^j}{\Delta z} = 0
+$$
+
+donde
+
+$$
+\alpha_i^j = \frac{q_s\,b_i R T_i^j}{\left(1+b_i R T_i^j c_i^j\right)^2},
+\qquad
+\beta_i^j = \frac{q_s\,b_i R\, c_i^j}{\left(1+b_i R T_i^j c_i^j\right)^2}\left(1-\frac{k_4}{T_i^j}\right),
+\qquad
+b_i = k_3\,e^{k_4/T_i^j}
+$$
+
+### Discretización del balance de energía 
+
+$$
+\tilde C_i^j\,\frac{T_i^{j+1}-T_i^j}{\Delta t}
+= K_z\,\frac{T_{i+1}^j-2T_i^j+T_{i-1}^j}{\Delta z^2}
+- u\,c_T C_g\,\frac{T_i^j - T_{i-1}^j}{\Delta z}
++ \rho_b(-\Delta H)\,\alpha_i^j\,\frac{c_i^{j+1}-c_i^j}{\Delta t}
+$$
+
+donde
+
+$$
+C_i^j = \varepsilon_t c_T C_g + \rho_b\left(c_{ps} + C_{pa}\,q_i^j\right),
+\qquad
+\tilde C_i^j = C_i^j - \rho_b(-\Delta H)\,\beta_i^j
+$$
+
+$C_i^j$ es la capacidad calorífica volumétrica del nodo. $\tilde C_i^j$ es la capacidad calorífica **efectiva**: incluye el calor que se absorbe o libera porque $q_A$ cambia con la temperatura.
+
+### Discretización de las condiciones borde
+
+- **Entrada, concentración:** $c_0^{j} = y_{CO_2}\,c_T$.
+- **Entrada, temperatura (Danckwerts):** se usa una diferencia hacia adelante de segundo orden, $\partial T/\partial z|_0 \approx (-3T_0+4T_1-T_2)/(2\Delta z)$, y se obtiene
+  $$
+  T_0^{j} = \frac{4T_1^{j} - T_2^{j} + \gamma\,T_F}{3+\gamma},\qquad \gamma = \frac{2\,\Delta z\,u\,c_T C_g}{K_z}
+  $$
+- **Salida, temperatura:** $\partial T/\partial z|_L = 0$ con una diferencia hacia atrás de segundo orden, que da $T_{n_z}^{j} = \dfrac{4T_{n_z-1}^{j} - T_{n_z-2}^{j}}{3}$.
+- **Salida, concentración:** no requiere condición, porque el esquema upwind solo usa información aguas arriba.
+
 ## 4. Análisis de independencia de grilla
 ## 5. Instrucciones para ejecutar el código
 ## 6. Gráficos y tablas 
