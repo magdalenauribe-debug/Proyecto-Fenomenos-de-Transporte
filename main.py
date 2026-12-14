@@ -121,5 +121,6 @@ plt.xlabel('z [m]')
 plt.ylabel('C [mol/m³]')
 plt.title('Concentración en el tiempo')
 plt.legend()
+plt.savefig('perfiles_concentracion.png', dpi=300, bbox_inches='tight')
 plt.show()
 

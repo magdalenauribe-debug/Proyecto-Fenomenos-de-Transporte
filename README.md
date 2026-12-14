@@ -60,9 +60,9 @@ $$
 
 | | Concentración | Temperatura | Presión |
 |---|---|---|---|
-| Inicial ($t=0$) | $c_A(z,0) = 0$, $q_A(z,0)=0$ (lecho limpio) | $T(z,0) = T_F$ | — |
+| Inicial ($t=0$) | $c_A(z,0) = 0$, $q_A(z,0)=0$ (lecho limpio) | $T(z,0) = T_F$ | - |
 | Entrada ($z=0$) | $c_A(0,t) = y_{CO_2}\, c_T$ | $K_z \left.\frac{\partial T}{\partial z}\right\rvert_{0} = u\, c_T C_g\,\big(T(0,t) - T_F\big)$ | $P(0) = P_{in}$ |
-| Salida ($z=L$) | No requiere condición (ecuación hiperbólica) | $\left.\frac{\partial T}{\partial z}\right\rvert_{L} = 0$ | — |
+| Salida ($z=L$) | - | $\left.\frac{\partial T}{\partial z}\right\rvert_{L} = 0$ | - |
 
 ### Esquema gráfico del sistema 
 
@@ -70,11 +70,9 @@ $$
 
 ![Esquema del sistema modelado](esquema_sistema.png)
 
-*Figura 1. Columna de lecho fijo con zeolita 13X y elemento diferencial $\Delta z$. Se muestran los flujos de masa (azul), energía (rojo) y cantidad de movimiento (verde), las condiciones de borde en $z=0$ y $z=L$ y la condición inicial.*
+**Figura 1.** Columna de lecho fijo con zeolita 13X y elemento diferencial $`\Delta z`$. Se muestran los flujos de masa (azul), energía (rojo) y cantidad de movimiento (verde), las condiciones de borde en $`z=0`$ y $`z=L`$ y la condición inicial.
 
 ## 3. Descripción del método numérico
-
-
 
 ### Aproximaciones de las derivadas 
 
@@ -88,54 +86,113 @@ En la tabla, $\phi$ representa una variable genérica que puede ser la concentra
 
 ### Discretización del balance de masa
 
-Con la regla de la cadena, $\partial q_A/\partial t = \alpha\,\partial c_A/\partial t + \beta\,\partial T/\partial t$, el balance de masa en el nodo $i$ queda:
+Con la regla de la cadena,
 
-$$
+```math
+\frac{\partial q_A}{\partial t} = \frac{\partial q_A}{\partial c_A}\frac{\partial c_A}{\partial t} + \frac{\partial q_A}{\partial T}\frac{\partial T}{\partial t} = \alpha\ \frac{\partial c_A}{\partial t} + \beta\ \frac{\partial T}{\partial t}
+```
+
+el balance de masa en el nodo $`i`$ queda:
+
+```math
 \left(\varepsilon_t + \rho_b\alpha_i^j\right)\frac{c_i^{j+1}-c_i^j}{\Delta t}
-+ \rho_b\beta_i^j\,\frac{T_i^{j+1}-T_i^j}{\Delta t}
-+ u\,\frac{c_i^j - c_{i-1}^j}{\Delta z} = 0
-$$
++ \rho_b\beta_i^j\ \frac{T_i^{j+1}-T_i^j}{\Delta t}
++ u\ \frac{c_i^j - c_{i-1}^j}{\Delta z} = 0
+```
+
+donde $`c_i^j \approx c_A(z_i, t^j)`$, $`T_i^j \approx T(z_i, t^j)`$, y las derivadas de la isoterma de Langmuir evaluadas en el nodo $`i`$ y el tiempo $`j`$ son:
+
+```math
+\alpha_i^j = \left.\frac{\partial q_A}{\partial c_A}\right|_i^j = \frac{q_s\ b_i^j R\ T_i^j}{\left(1 + b_i^j R\ T_i^j c_i^j\right)^2}
+```
+
+```math
+\beta_i^j = \left.\frac{\partial q_A}{\partial T}\right|_i^j = \frac{q_s\ b_i^j R\ c_i^j}{\left(1 + b_i^j R\ T_i^j c_i^j\right)^2}\left(1 - \frac{k_4}{T_i^j}\right)
+```
+
+```math
+b_i^j = b\left(T_i^j\right) = k_3\ e^{k_4/T_i^j}
+```
+
+### Discretización del balance de energía
+
+```math
+\tilde C_i^j\ \frac{T_i^{j+1}-T_i^j}{\Delta t}
+= K_z\ \frac{T_{i+1}^j-2T_i^j+T_{i-1}^j}{\Delta z^2}
+- u\ c_T C_g\ \frac{T_i^j - T_{i-1}^j}{\Delta z}
++ \rho_b(-\Delta H)\ \alpha_i^j\ \frac{c_i^{j+1}-c_i^j}{\Delta t}
+```
 
 donde
 
-$$
-\alpha_i^j = \frac{q_s\,b_i R T_i^j}{\left(1+b_i R T_i^j c_i^j\right)^2},
+```math
+C_i^j = \varepsilon_t c_T C_g + \rho_b\left(c_{ps} + C_{pa}\ q_i^j\right),
 \qquad
-\beta_i^j = \frac{q_s\,b_i R\, c_i^j}{\left(1+b_i R T_i^j c_i^j\right)^2}\left(1-\frac{k_4}{T_i^j}\right),
-\qquad
-b_i = k_3\,e^{k_4/T_i^j}
-$$
+\tilde C_i^j = C_i^j - \rho_b(-\Delta H)\ \beta_i^j
+```
 
-### Discretización del balance de energía 
-
-$$
-\tilde C_i^j\,\frac{T_i^{j+1}-T_i^j}{\Delta t}
-= K_z\,\frac{T_{i+1}^j-2T_i^j+T_{i-1}^j}{\Delta z^2}
-- u\,c_T C_g\,\frac{T_i^j - T_{i-1}^j}{\Delta z}
-+ \rho_b(-\Delta H)\,\alpha_i^j\,\frac{c_i^{j+1}-c_i^j}{\Delta t}
-$$
-
-donde
-
-$$
-C_i^j = \varepsilon_t c_T C_g + \rho_b\left(c_{ps} + C_{pa}\,q_i^j\right),
-\qquad
-\tilde C_i^j = C_i^j - \rho_b(-\Delta H)\,\beta_i^j
-$$
-
-$C_i^j$ es la capacidad calorífica volumétrica del nodo. $\tilde C_i^j$ es la capacidad calorífica **efectiva**: incluye el calor que se absorbe o libera porque $q_A$ cambia con la temperatura.
+$`C_i^j`$ es la capacidad calorífica volumétrica del nodo. $`\tilde C_i^j`$ es la capacidad calorífica **efectiva**: incluye el calor que se absorbe o libera porque $`q_A`$ cambia con la temperatura.
 
 ### Discretización de las condiciones borde
 
-- **Entrada, concentración:** $c_0^{j} = y_{CO_2}\,c_T$.
-- **Entrada, temperatura (Danckwerts):** se usa una diferencia hacia adelante de segundo orden, $\partial T/\partial z|_0 \approx (-3T_0+4T_1-T_2)/(2\Delta z)$, y se obtiene
-  $$
-  T_0^{j} = \frac{4T_1^{j} - T_2^{j} + \gamma\,T_F}{3+\gamma},\qquad \gamma = \frac{2\,\Delta z\,u\,c_T C_g}{K_z}
-  $$
-- **Salida, temperatura:** $\partial T/\partial z|_L = 0$ con una diferencia hacia atrás de segundo orden, que da $T_{n_z}^{j} = \dfrac{4T_{n_z-1}^{j} - T_{n_z-2}^{j}}{3}$.
+- **Entrada, concentración:** $`c_0^{j} = 0{,}15\ c_T`$, igual que la condición continua $`c_A(0,t) = 0{,}15\ c_T`$.
+
+- **Entrada, temperatura:** la condición continua es
+
+```math
+K_z \left.\frac{\partial T}{\partial z}\right|_{z=0} = u\ c_T C_g \left(T(0,t) - T_F\right)
+```
+
+  La derivada se aproxima con una diferencia hacia adelante de segundo orden, $`\left.\partial T/\partial z\right|_0 \approx (-3T_0 + 4T_1 - T_2)/(2\Delta z)`$, y se obtiene
+
+```math
+T_0^{j} = \frac{4T_1^{j} - T_2^{j} + \gamma\ T_F}{3+\gamma}, \qquad \gamma = \frac{2\ \Delta z\ u\ c_T C_g}{K_z}
+```
+
+- **Salida, temperatura:** la condición $`\left.\partial T/\partial z\right|_{z=L} = 0`$ se aproxima con una diferencia hacia atrás de segundo orden, que da
+
+```math
+T_{n_z}^{j} = \frac{4T_{n_z-1}^{j} - T_{n_z-2}^{j}}{3}
+```
+
 - **Salida, concentración:** no requiere condición, porque el esquema upwind solo usa información aguas arriba.
 
 ## 4. Análisis de independencia de grilla
+
+Para verificar que los resultados no dependen de la discretización espacial, se repitió el cálculo de `main.py` con cinco mallas. Cada una tiene aproximadamente el doble de intervalos que la anterior: $`n_z`$ = 25, 50, 101, 202 y 404. En todas se usó el mismo paso de tiempo ($`\Delta t = 0{,}1`$ s), el mismo tiempo simulado (20 min) y las mismas condiciones de borde.
+
+**Variable de salida comparada.** Se compara $`t_{50}`$: el tiempo en que la concentración a la salida de la columna llega al 50 % de la concentración de entrada. Marca el centro del frente de ruptura y determina cuánto CO₂ alcanza a retener la columna.
+
+**Criterio de convergencia.** Una malla se considera independiente cuando $`t_{50}`$ cambia **menos de 1 %** respecto de la malla con el doble de intervalos:
+
+```math
+\varepsilon_{n_z} = \frac{\left|t_{50,\ n_z} - t_{50,\ 2n_z}\right|}{t_{50,\ 2n_z}} \times 100\ \% < 1\ \%
+```
+
+| $`n_z`$ (intervalos) | $`\Delta z`$ [mm] | $`t_{50}`$ [min] | Cambio vs. $`2n_z`$ [%] |
+|---|---|---|---|
+| 25 | 80,0 | 11,22 | 2,73 |
+| 50 | 40,0 | 11,54 | 1,35 |
+| **101** | **19,8** | **11,69** | **0,67** |
+| 202 | 9,9 | 11,77 | 0,32 |
+| 404 | 5,0 | 11,81 | — |
+
+![Análisis de independencia de grilla](independencia_grilla.png)
+
+**Figura 2.** Izquierda: $`t_{50}`$ según la malla. Derecha: cambio relativo respecto de la malla con el doble de intervalos. La línea punteada marca el criterio de 1 %.
+
+**Discusión.** Al refinar la malla, $`t_{50}`$ aumenta y se acerca a un valor límite. El error se reduce aproximadamente a la mitad cada vez que se duplica $`n_z`$, como corresponde a un esquema upwind de primer orden. El valor límite coincide con la teoría de equilibrio, un balance de masa global predice que el frente llega a la salida en
+
+```math
+t_{eq} = \frac{L\left(\varepsilon_t + \rho_b\ q^*/c_{in}\right)}{u} = 11{,}85\ \text{min}
+```
+
+y con $`n_z = 101`$ el modelo entrega 11,69 min, una diferencia de 1,3 %.
+
+**Discretización adoptada: $`n_z = 101`$ intervalos ($`\Delta z = 19{,}8`$ mm) y $`\Delta t = 0{,}1`$ s.**
+- Es la malla más gruesa que cumple el criterio: su $`t_{50}`$ difiere 0,67 % del obtenido con 202 intervalos. La malla de 50 intervalos no lo cumple (1,35 %).
+- Duplicar a 202 intervalos cambiaría $`t_{50}`$ en menos de 5 s sobre ~12 min, pero duplicaría el tiempo de cálculo.
+
 
 ## 5. Instrucciones para ejecutar el código
 
@@ -155,13 +212,13 @@ $C_i^j$ es la capacidad calorífica volumétrica del nodo. $\tilde C_i^j$ es la 
 
 ### Repositorio
 Proyecto-Fenomenos-de-Transporte/
-├── parametros.py            # Parámetros físicos y de operación (no se ejecuta)
-├── main.py                  # Simulación principal
-├── analisis_de_grilla.py    # Análisis de independencia de grilla
-├── requirements.txt         # Librerías necesarias
-├── esquema_sistema.png      # Figura 1 del README
-├── independencia_grilla.png # Figura 2 (la genera analisis_de_grilla.py)
-└── README.md
+- parametros.py            # Parámetros físicos y de  operación 
+- main.py                  # Simulación principal
+- analisis_de_grilla.py    # Análisis de independencia de grilla
+- libreria         # Librerías necesarias
+-  esquema_sistema.png      # Figura 1 del README
+- independencia_grilla.png # Figura 2 (la genera analisis_de_grilla.py)
+- README.md
 
 #### Orden de ejecución 
 Los scripts se ejecutan **desde la carpeta del repositorio**, porque importan `parametros.py`.
@@ -172,6 +229,24 @@ Resuelve los balances acoplados de masa y energía con $n_z = 200$ y $\Delta t =
    Repite la simulación con $n_z$ = 25, 50, 100, 200 y 400. Imprime en la terminal la tabla con el tiempo de ruptura, la temperatura máxima y el cambio relativo entre mallas, y guarda la figura `independencia_grilla.png`.
 
 ## 6. Gráficos y tablas 
+
+Al ejecutar `python main.py` se genera la figura `perfiles_concentracion.png` en la carpeta principal del repositorio.
+
+| Archivo | Ubicación | Contenido |
+|---|---|---|
+| `perfiles_concentracion.png` | Carpeta principal (la genera `main.py`) | Perfiles de concentración de CO₂ a lo largo de la columna cada 2 min |
+| `independencia_grilla.png` | Carpeta principal (la genera `analisis_de_grilla.py`) | Análisis de independencia de grilla (sección 4) |
+
+### Perfiles de concentración
+
+![Perfiles de concentración](perfiles_concentracion.png)
+
+**Figura 3.** Concentración de CO₂ en el gas a lo largo de la columna de 2 m, cada 2 minutos.
+
+El CO₂ entra por $`z = 0`$ y el sólido lo retiene, así que se forma un frente de concentración que recorre la columna a una velocidad casi constante (≈ 0,17 m/min). Detrás del frente, la zeolita queda saturada y el gas mantiene la concentración de entrada. Delante del frente, el sólido todavía está limpio y el gas sale sin CO₂. Cerca de los 10 minutos el CO₂ empieza a salir de la columna (ruptura), y hacia los 14 minutos la columna está completamente saturada.
+
+El centro del frente llega a la salida a los 11,69 min, lo que coincide con la teoría de equilibrio, $`t_{eq} = L\left(\varepsilon_t + \rho_b\ q^*/c_{in}\right)/u = 11{,}85`$ min, con una diferencia de 1,3 %. Esto confirma que el modelo conserva la masa de CO₂. La pendiente del frente se debe principalmente a la difusión numérica del esquema upwind.
+
 ## 7. Bibliografía
 
 [1] Ministerio del Medio Ambiente. (2025, 20 de septiembre). Decreto N.º 28: Aprueba
