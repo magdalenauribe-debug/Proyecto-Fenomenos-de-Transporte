@@ -74,6 +74,8 @@ $$
 
 ## 3. Descripción del método numérico
 
+
+
 ### Aproximaciones de las derivadas 
 
 | Término | Aproximación | Orden |
@@ -81,7 +83,6 @@ $$
 | $\partial \phi/\partial t$ | Euler explícito (hacia adelante): $\dfrac{\phi_i^{j+1}-\phi_i^j}{\Delta t}$ | $O(\Delta t)$ |
 | $\partial \phi/\partial z$ (convección) | Upwind (hacia atrás, en el sentido del flujo): $\dfrac{\phi_i^j-\phi_{i-1}^j}{\Delta z}$ | $O(\Delta z)$ |
 | $\partial^2 T/\partial z^2$ (conducción) | Diferencia central: $\dfrac{T_{i+1}^j-2T_i^j+T_{i-1}^j}{\Delta z^2}$ | $O(\Delta z^2)$ |
-
 
 ### Discretización del balance de masa
 
@@ -134,6 +135,23 @@ $C_i^j$ es la capacidad calorífica volumétrica del nodo. $\tilde C_i^j$ es la 
 
 ## 4. Análisis de independencia de grilla
 ## 5. Instrucciones para ejecutar el código
+
+
+### Requisitos 
+| Software | Versión probada |
+|---|---|
+| Python | 3.13 |
+| NumPy | 2.5 |
+| Matplotlib | 3.11 |
+
+### Librerias necesarias 
+
+| Librería | Uso en el código |
+|---|---|
+| `numpy` | Vectores y matrices de la malla (`np.zeros`, `np.linspace`), producto matriz–vector (`np.dot`) y funciones de la isoterma (`np.exp`) |
+| `matplotlib` | Gráficos de los perfiles de concentración y de la independencia de grilla (`matplotlib.pyplot`) |
+
+
 ## 6. Gráficos y tablas 
 ## 7. Bibliografía
 
