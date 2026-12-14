@@ -76,7 +76,7 @@ $$
 
 ### Aproximaciones de las derivadas 
 
-En la tabla, $\phi$ representa una variable genérica que puede ser la concentración de CO₂ ($c_A$) o la temperatura ($T$), ya que ambas se discretizan de la misma forma en el tiempo y en el término convectivo. El subíndice $i$ indica la posición del nodo en la columna ($z_i = i\,\Delta z$) y el superíndice $j$ indica el instante de tiempo ($t^j = j\,\Delta t$). Por ejemplo, $\phi_i^{j+1}$ corresponde a $c_i^{j+1}$ o $T_i^{j+1}$: el valor en el nodo $i$ en el paso de tiempo siguiente. La segunda derivada solo aparece en el balance de energía, por lo que se escribe directamente para $T$.
+En la tabla, $\phi$ representa una variable genérica que puede ser la concentración de CO₂ ($c_A$) o la temperatura ($T$), ya que ambas se discretizan de la misma forma en el tiempo y en el término convectivo. El subíndice $i$ indica la posición del nodo en la columna ($z_i = i\,\Delta z$) y el superíndice $j$ indica el instante de tiempo ($t^j = j\,\Delta t$). $\phi_i^{j+1}$ corresponde a $c_i^{j+1}$ o $T_i^{j+1}$: el valor en el nodo $i$ en el paso de tiempo siguiente. La segunda derivada solo aparece en el balance de energía, por lo que se escribe directamente para $T$.
 
 | Término | Aproximación | Orden |
 |---|---|---|
@@ -161,9 +161,9 @@ T_{n_z}^{j} = \frac{4T_{n_z-1}^{j} - T_{n_z-2}^{j}}{3}
 
 Para verificar que los resultados no dependen de la discretización espacial, se repitió el cálculo de `main.py` con cinco mallas. Cada una tiene aproximadamente el doble de intervalos que la anterior: $`n_z`$ = 25, 50, 101, 202 y 404. En todas se usó el mismo paso de tiempo ($`\Delta t = 0{,}1`$ s), el mismo tiempo simulado (20 min) y las mismas condiciones de borde.
 
-**Variable de salida comparada.** Se compara $`t_{50}`$: el tiempo en que la concentración a la salida de la columna llega al 50 % de la concentración de entrada. Marca el centro del frente de ruptura y determina cuánto CO₂ alcanza a retener la columna.
+**Variable de salida comparada:** Se compara $`t_{50}`$: el tiempo en que la concentración a la salida de la columna llega al 50 % de la concentración de entrada. Marca el centro del frente de ruptura y determina cuánto CO₂ alcanza a retener la columna.
 
-**Criterio de convergencia.** Una malla se considera independiente cuando $`t_{50}`$ cambia **menos de 1 %** respecto de la malla con el doble de intervalos:
+**Criterio de convergencia:** Una malla se considera independiente cuando $`t_{50}`$ cambia **menos de 1 %** respecto de la malla con el doble de intervalos:
 
 ```math
 \varepsilon_{n_z} = \frac{\left|t_{50,\ n_z} - t_{50,\ 2n_z}\right|}{t_{50,\ 2n_z}} \times 100\ \% < 1\ \%
@@ -181,7 +181,7 @@ Para verificar que los resultados no dependen de la discretización espacial, se
 
 **Figura 2.** Izquierda: $`t_{50}`$ según la malla. Derecha: cambio relativo respecto de la malla con el doble de intervalos. La línea punteada marca el criterio de 1 %.
 
-**Discusión.** Al refinar la malla, $`t_{50}`$ aumenta y se acerca a un valor límite. El error se reduce aproximadamente a la mitad cada vez que se duplica $`n_z`$, como corresponde a un esquema upwind de primer orden. El valor límite coincide con la teoría de equilibrio, un balance de masa global predice que el frente llega a la salida en
+**Discusión:** Al refinar la malla, $`t_{50}`$ aumenta y se acerca a un valor límite. El error se reduce aproximadamente a la mitad cada vez que se duplica $`n_z`$, como corresponde a un esquema upwind de primer orden. El valor límite coincide con la teoría de equilibrio, un balance de masa global predice que el frente llega a la salida en
 
 ```math
 t_{eq} = \frac{L\left(\varepsilon_t + \rho_b\ q^*/c_{in}\right)}{u} = 11{,}85\ \text{min}
