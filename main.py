@@ -15,7 +15,7 @@ def dq_dT(c,T):
     return p.q_s*b(T)*p.R*c/(1+b(T)*p.R*T*c)**2*(1-p.k4/T)      
 
 #Discritización y generación de la matriz
-n_z=21
+n_z=101
 dt=0.1
 
 #Vectos posiciones
